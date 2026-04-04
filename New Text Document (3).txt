@@ -1,0 +1,123 @@
+if not game:IsLoaded() then game.Loaded:Wait() end
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+local UIS = game:GetService("UserInputService")
+
+-- UI
+local ScreenGui = Instance.new("ScreenGui", CoreGui)
+ScreenGui.Name = "FakeNameUI"
+
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 300, 0, 350)
+Main.Position = UDim2.new(0.5, -150, 0.5, -175)
+Main.BackgroundColor3 = Color3.fromRGB(25,25,25)
+Main.Active = true
+Main.Draggable = true
+
+-- زر الفتح والقفل (.)
+UIS.InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.Period then
+        Main.Visible = not Main.Visible
+    end
+end)
+
+-- Tabs
+local PeopleBtn = Instance.new("TextButton", Main)
+PeopleBtn.Size = UDim2.new(0.5, 0, 0, 40)
+PeopleBtn.Text = "People"
+PeopleBtn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+PeopleBtn.TextColor3 = Color3.new(1,1,1)
+
+local YouBtn = Instance.new("TextButton", Main)
+YouBtn.Size = UDim2.new(0.5, 0, 0, 40)
+YouBtn.Position = UDim2.new(0.5, 0, 0, 0)
+YouBtn.Text = "You"
+YouBtn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+YouBtn.TextColor3 = Color3.new(1,1,1)
+
+-- Frame People
+local PeopleFrame = Instance.new("Frame", Main)
+PeopleFrame.Position = UDim2.new(0,0,0,40)
+PeopleFrame.Size = UDim2.new(1,0,1,-40)
+PeopleFrame.BackgroundTransparency = 1
+
+-- Toggle (anonymous mode)
+local Toggle = Instance.new("TextButton", PeopleFrame)
+Toggle.Size = UDim2.new(0,60,0,25)
+Toggle.Position = UDim2.new(0,10,0,10)
+Toggle.Text = ""
+Toggle.BackgroundColor3 = Color3.fromRGB(120,0,0)
+
+local ToggleCircle = Instance.new("Frame", Toggle)
+ToggleCircle.Size = UDim2.new(0,25,0,25)
+ToggleCircle.BackgroundColor3 = Color3.new(1,1,1)
+
+local anon = false
+
+Toggle.MouseButton1Click:Connect(function()
+    anon = not anon
+    if anon then
+        Toggle.BackgroundColor3 = Color3.fromRGB(0,170,0)
+        ToggleCircle.Position = UDim2.new(1,-25,0,0)
+    else
+        Toggle.BackgroundColor3 = Color3.fromRGB(120,0,0)
+        ToggleCircle.Position = UDim2.new(0,0,0,0)
+    end
+end)
+
+local LabelAnon = Instance.new("TextLabel", PeopleFrame)
+LabelAnon.Position = UDim2.new(0,80,0,10)
+LabelAnon.Size = UDim2.new(0,200,0,25)
+LabelAnon.Text = "Anonymous Mode"
+LabelAnon.TextColor3 = Color3.new(1,1,1)
+LabelAnon.BackgroundTransparency = 1
+
+-- Inputs
+local TargetBox = Instance.new("TextBox", PeopleFrame)
+TargetBox.PlaceholderText = "Username"
+TargetBox.Size = UDim2.new(0.9,0,0,30)
+TargetBox.Position = UDim2.new(0.05,0,0,60)
+TargetBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
+TargetBox.TextColor3 = Color3.new(1,1,1)
+
+local FakeUserBox = Instance.new("TextBox", PeopleFrame)
+FakeUserBox.PlaceholderText = "Fake Username"
+FakeUserBox.Size = UDim2.new(0.9,0,0,30)
+FakeUserBox.Position = UDim2.new(0.05,0,0,100)
+FakeUserBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
+FakeUserBox.TextColor3 = Color3.new(1,1,1)
+
+local FakeNameBox = Instance.new("TextBox", PeopleFrame)
+FakeNameBox.PlaceholderText = "Fake Display Name"
+FakeNameBox.Size = UDim2.new(0.9,0,0,30)
+FakeNameBox.Position = UDim2.new(0.05,0,0,140)
+FakeNameBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
+FakeNameBox.TextColor3 = Color3.new(1,1,1)
+
+-- زر Complete
+local Complete = Instance.new("TextButton", PeopleFrame)
+Complete.Size = UDim2.new(0.9,0,0,35)
+Complete.Position = UDim2.new(0.05,0,0,200)
+Complete.Text = "Complete"
+Complete.BackgroundColor3 = Color3.fromRGB(0,120,255)
+Complete.TextColor3 = Color3.new(1,1,1)
+
+-- النظام
+local function applyFake()
+    local targetName = TargetBox.Text
+    local fakeUser = FakeUserBox.Text
+    local fakeName = FakeNameBox.Text
+
+    local target = Players:FindFirstChild(targetName)
+    if not target then return end
+
+    _G.plr = target
+    _G.fakeuser = fakeUser
+    _G.fakename = fakeName
+end
+
+Complete.MouseButton1Click:Connect(function()
+    applyFake()
+end)
