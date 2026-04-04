@@ -1,0 +1,341 @@
+if not game:IsLoaded() then game.Loaded:Wait() end
+
+--// SERVICES
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+
+local lp = Players.LocalPlayer
+
+--// GLOBALS
+_G.plr = nil
+_G.fakeuser = ""
+_G.fakename = ""
+_G.enabled = false
+
+--------------------------------------------------
+-- 🔥 SPOOFER CORE (سكربتك)
+--------------------------------------------------
+
+local cg = CoreGui
+
+local u,n=nil,nil
+local t={}
+local s={}
+local cns={}
+
+local function gp()
+    if u and n then return end
+    pcall(function()
+        for _,v in pairs(cg.PlayerList.Children.OffsetFrame.PlayerScrollList.SizeOffsetFrame.ScrollingFrameContainer.PlayerDropDown.InnerFrame.PlayerHeader.Background.TextContainerFrame:GetChildren()) do
+            if v.Name=="PlayerName" then u=v end
+            if v.Name=="DisplayName" then n=v end
+        end
+    end)
+end
+
+local function gt()
+    if next(t) then return end
+    pcall(function()
+        for _,v in pairs(cg.PlayerList.Children.OffsetFrame.PlayerScrollList.SizeOffsetFrame.ScrollingFrameContainer.ScrollingFrameClippingFrame.ScrollingFrame.OffsetUndoFrame.TeamList_Neutral:GetChildren()) do
+            if _G.plr and string.find(v.Name,_G.plr.UserId) then
+                table.insert(t,v)
+            end
+        end
+    end)
+end
+
+local function gs()
+    if next(s) then return end
+    pcall(function()
+        for _,v in pairs(cg.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.Players:GetChildren()) do
+            if _G.plr and string.find(v.Name,_G.plr.Name) then
+                table.insert(s,v)
+            end
+        end
+    end)
+end
+
+local function f()
+    if u then u.Text="@".._G.fakeuser end
+    if n then n.Text=_G.fakename end
+end
+
+local function tl()
+    for _,v in pairs(t) do
+        pcall(function()
+            v.PlayerEntryContentFrame.OverlayFrame.NameFrame.PlayerName.PlayerName.Text=_G.fakename
+        end)
+    end
+end
+
+local function st()
+    for _,v in pairs(s) do
+        pcall(function()
+            v.NameLabel.Text="@".._G.fakeuser
+            v.DisplayNameLabel.Text=_G.fakename
+        end)
+    end
+end
+
+local function c()
+    local ch=_G.plr and _G.plr.Character
+    if not ch then return end
+    local h=ch:FindFirstChild("Humanoid")
+    if h then h.DisplayName=_G.fakename end
+    local hd=ch:FindFirstChild("Head")
+    if not hd then return end
+
+    if hd:FindFirstChild("NameLargeSize") then
+        hd.NameLargeSize.TextLabel.Text=_G.fakeuser
+    end
+
+    for _,v in pairs(hd:GetChildren()) do
+        if string.find(v.Name,"Name") and v:FindFirstChild("TextLabel") then
+            v.TextLabel.Text=_G.fakeuser
+        end
+    end
+end
+
+local function hk(o)
+    if not o or not (o:IsA("TextLabel") or o:IsA("TextButton")) then return end
+    if cns[o] then return end
+
+    local function up()
+        if not _G.enabled then return end
+        pcall(function()
+            if not _G.plr then return end
+
+            if o.Text then
+                if string.find(o.Text,_G.plr.Name) then
+                    o.Text=o.Text:gsub(_G.plr.Name,_G.fakeuser)
+                end
+                if _G.plr.DisplayName~="" and string.find(o.Text,_G.plr.DisplayName) then
+                    o.Text=o.Text:gsub(_G.plr.DisplayName,_G.fakename)
+                end
+            end
+        end)
+    end
+
+    up()
+    cns[o]=o:GetPropertyChangedSignal("Text"):Connect(up)
+end
+
+for _,v in pairs(cg:GetDescendants()) do hk(v) end
+for _,v in pairs(lp.PlayerGui:GetDescendants()) do hk(v) end
+
+cg.DescendantAdded:Connect(hk)
+lp.PlayerGui.DescendantAdded:Connect(hk)
+
+task.spawn(function()
+    while task.wait() do
+        if _G.enabled then
+            pcall(function()
+                if not _G.plr then return end
+                gp()
+                gt()
+                gs()
+                f()
+                tl()
+                st()
+                c()
+            end)
+        end
+    end
+end)
+
+--------------------------------------------------
+-- 🎨 GUI
+--------------------------------------------------
+
+local gui = Instance.new("ScreenGui", CoreGui)
+gui.Name = "SpooferUI"
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,520,0,320)
+main.Position = UDim2.new(0.5,-260,0.5,-160)
+main.BackgroundColor3 = Color3.fromRGB(10,10,10)
+Instance.new("UICorner", main)
+
+Instance.new("UIStroke", main).Color = Color3.fromRGB(120,0,200)
+
+-- DRAG
+local drag,dragInput,startPos,startInput
+main.InputBegan:Connect(function(i)
+    if i.UserInputType==Enum.UserInputType.MouseButton1 then
+        drag=true
+        startInput=i.Position
+        startPos=main.Position
+    end
+end)
+
+main.InputChanged:Connect(function(i)
+    if i.UserInputType==Enum.UserInputType.MouseMovement then dragInput=i end
+end)
+
+UIS.InputChanged:Connect(function(i)
+    if i==dragInput and drag then
+        local delta=i.Position-startInput
+        main.Position=startPos+UDim2.fromOffset(delta.X,delta.Y)
+    end
+end)
+
+UIS.InputEnded:Connect(function(i)
+    if i.UserInputType==Enum.UserInputType.MouseButton1 then drag=false end
+end)
+
+-- TABS
+local function tabBtn(name,x)
+    local b=Instance.new("TextButton",main)
+    b.Size=UDim2.new(0,160,0,35)
+    b.Position=UDim2.new(0,x,0,0)
+    b.Text=name
+    b.BackgroundColor3=Color3.fromRGB(20,20,20)
+    b.TextColor3=Color3.new(1,1,1)
+    Instance.new("UICorner",b)
+
+    b.MouseEnter:Connect(function()
+        TweenService:Create(b,TweenInfo.new(0.2),{BackgroundColor3=Color3.fromRGB(60,60,60)}):Play()
+    end)
+
+    b.MouseLeave:Connect(function()
+        TweenService:Create(b,TweenInfo.new(0.2),{BackgroundColor3=Color3.fromRGB(20,20,20)}):Play()
+    end)
+
+    return b
+end
+
+local dashBtn=tabBtn("Dashboard",0)
+local spoofBtn=tabBtn("Spoofer",180)
+local execBtn=tabBtn("Executor",360)
+
+local function page()
+    local f=Instance.new("Frame",main)
+    f.Position=UDim2.new(0,0,0,40)
+    f.Size=UDim2.new(1,0,1,-40)
+    f.BackgroundTransparency=1
+    return f
+end
+
+local dashboard=page()
+local spoofer=page()
+local executor=page()
+
+local function show(p)
+    dashboard.Visible=false
+    spoofer.Visible=false
+    executor.Visible=false
+    p.Visible=true
+end
+
+dashBtn.MouseButton1Click:Connect(function() show(dashboard) end)
+spoofBtn.MouseButton1Click:Connect(function() show(spoofer) end)
+execBtn.MouseButton1Click:Connect(function() show(executor) end)
+
+show(dashboard)
+
+--------------------------------------------------
+-- 👻 DASHBOARD (اهتزاز)
+--------------------------------------------------
+
+local words={"Watch","Man","of","Doom","Sees","You"}
+
+for i,w in ipairs(words) do
+    local l=Instance.new("TextLabel",dashboard)
+    l.Text=w
+    l.Font=Enum.Font.GothamBlack
+    l.TextSize=28
+    l.TextColor3=Color3.fromRGB(255,140,0)
+    l.BackgroundTransparency=1
+    l.Position=UDim2.new(0,40+(i-1)*70,0.4,0)
+
+    local base=l.Position
+
+    task.spawn(function()
+        while true do
+            task.wait(0.05)
+            l.Position=base+UDim2.fromOffset(math.random(-2,2),math.random(-2,2))
+        end
+    end)
+end
+
+--------------------------------------------------
+-- 🧪 SPOOFER TAB
+--------------------------------------------------
+
+local function box(parent,y,text)
+    local b=Instance.new("TextBox",parent)
+    b.Size=UDim2.new(0,300,0,35)
+    b.Position=UDim2.new(0.5,-150,0,y)
+    b.PlaceholderText=text
+    b.BackgroundColor3=Color3.fromRGB(20,20,20)
+    b.TextColor3=Color3.new(1,1,1)
+    Instance.new("UICorner",b)
+    return b
+end
+
+local playerBox=box(spoofer,40,"Target Player Name")
+local nameBox=box(spoofer,90,"Fake Display Name")
+local userBox=box(spoofer,140,"Fake Username")
+
+local status=Instance.new("TextLabel",spoofer)
+status.Size=UDim2.new(1,0,0,30)
+status.Position=UDim2.new(0,0,1,-40)
+status.BackgroundTransparency=1
+status.Font=Enum.Font.GothamBold
+status.TextSize=14
+
+local activate=Instance.new("TextButton",spoofer)
+activate.Size=UDim2.new(0,200,0,40)
+activate.Position=UDim2.new(0.5,-100,0,200)
+activate.Text="ACTIVATE"
+activate.BackgroundColor3=Color3.fromRGB(120,0,200)
+activate.TextColor3=Color3.new(1,1,1)
+Instance.new("UICorner",activate)
+
+activate.MouseButton1Click:Connect(function()
+    local plr=Players:FindFirstChild(playerBox.Text)
+
+    if not plr then
+        status.Text="Player Not Found ❌"
+        status.TextColor3=Color3.fromRGB(255,80,80)
+        _G.enabled=false
+        return
+    end
+
+    _G.plr=plr
+    _G.fakename=nameBox.Text
+    _G.fakeuser=userBox.Text
+    _G.enabled=true
+
+    status.Text="Spoofer Enabled ✅"
+    status.TextColor3=Color3.fromRGB(0,255,150)
+end)
+
+--------------------------------------------------
+-- 💻 EXECUTOR
+--------------------------------------------------
+
+local execBox=Instance.new("TextBox",executor)
+execBox.Size=UDim2.new(1,-20,1,-80)
+execBox.Position=UDim2.new(0,10,0,10)
+execBox.MultiLine=true
+execBox.Text="-- script"
+execBox.BackgroundColor3=Color3.fromRGB(20,20,20)
+execBox.TextColor3=Color3.new(1,1,1)
+execBox.Font=Enum.Font.Code
+Instance.new("UICorner",execBox)
+
+local run=Instance.new("TextButton",executor)
+run.Size=UDim2.new(0,200,0,40)
+run.Position=UDim2.new(0.5,-100,1,-50)
+run.Text="EXECUTE"
+run.BackgroundColor3=Color3.fromRGB(60,120,255)
+run.TextColor3=Color3.new(1,1,1)
+Instance.new("UICorner",run)
+
+run.MouseButton1Click:Connect(function()
+    local f=loadstring(execBox.Text)
+    if f then task.spawn(f) end
+end)
